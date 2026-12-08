@@ -2,9 +2,11 @@ name: Update sites.html from OMS
 
 on:
   schedule:
-    # 07:45 KST every day, after the data-hub oms-collector (07:30 KST).
+    # 08:05, 10:05, 13:05 KST every day, after the data-hub oms-collector
+    # (07:30 KST). Scheduled runs often start hours late or fail, so run
+    # several times; runs with unchanged data make no commit.
     # GitHub cron uses UTC.
-    - cron: "45 22 * * *"
+    - cron: "5 23,1,4 * * *"
   workflow_dispatch:
     inputs:
       date:
@@ -68,8 +70,12 @@ jobs:
 
       - name: Commit changes
         run: |
-          if git diff --quiet -- sites.html; then
-            echo "sites.html is already up to date."
+          # Ignore the generated-time line so repeated runs on the same data
+          # make no commit (the source date line still updates daily).
+          if diff -q <(git show HEAD:sites.html | grep -v '자동 생성됨:') \
+                     <(grep -v '자동 생성됨:' sites.html) >/dev/null; then
+            echo "sites.html data is already up to date."
+            git checkout -- sites.html
             exit 0
           fi
 
