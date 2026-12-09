@@ -112,7 +112,8 @@ module.exports = async function handler(req, res) {
       return;
     }
 
-    const maxAge = 8 * 60 * 60;
+    // 30 days: users asked to sign in about once a month.
+    const maxAge = 30 * 24 * 60 * 60;
     const now = Math.floor(Date.now() / 1000);
     const session = signSession({
       email: payload.email,
